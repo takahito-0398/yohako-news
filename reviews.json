@@ -1,0 +1,18 @@
+{
+  "2026/12/08/index.html": {
+    "sha256": "df25ba536a12f68d9e1efe202e990b40d2cda9afc1f07e331a6e1e1688803444",
+    "context_review": "public-sources-only"
+  },
+  "2026/12/09/index.html": {
+    "sha256": "f6c312bc0878fe6e1129720122eb52f8723a4d959636e518aaca267c6f4de849",
+    "context_review": "public-sources-only"
+  },
+  "archive/index.html": {
+    "sha256": "ab912b2d34faa7f02e3c2e11f82bfc8da6fab5f58577cb10a23228f148e15e4e",
+    "context_review": "public-sources-only"
+  },
+  "index.html": {
+    "sha256": "6445ed889022033171310a2966a3df1e220bafaa6fb69078f8fe56b97140d4db",
+    "context_review": "public-sources-only"
+  }
+}
