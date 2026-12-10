@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fail closed on common private fields and unreviewed content. Never log matched text."""
-import argparse, hashlib, html, json, re, sys, unicodedata
+import argparse, datetime, hashlib, html, json, re, sys, unicodedata
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import unquote,urlsplit
@@ -15,6 +15,27 @@ CHECKS = {
 }
 BLOCKED_TAGS={'script','iframe','object','embed','form','input','textarea','svg','link','base','audio','video','source','template'}
 SAFE_FILE=re.compile(r'(?:index\.html|archive/index\.html|20\d\d/\d\d/\d\d/index\.html|\.nojekyll)')
+DATED_PAGE=re.compile(r'20\d{2}/\d{2}/\d{2}/index\.html',re.ASCII)
+def latest_redirect(date):
+ parsed=datetime.date.fromisoformat(date)
+ if parsed.isoformat()!=date or not (2000<=parsed.year<=2099):
+  raise ValueError('noncanonical issue date')
+ yyyy,mm,dd=date.split('-')
+ dest=f'./{yyyy}/{mm}/{dd}/'
+ return (f'<!doctype html>\n<html lang="ja"><head><meta charset="utf-8">'
+         f'<meta name="viewport" content="width=device-width, initial-scale=1">'
+         f'<title>最新号へ｜YOHAKO NEWS</title>'
+         f'<meta http-equiv="refresh" content="0; url={dest}"></head>'
+         f'<body><main><p><a href="{dest}">最新号を読む</a></p>'
+         f'<p><a href="./archive/">過去号一覧</a></p></main></body></html>\n')
+def safe_latest_redirect(source, name, latest):
+ if name!='index.html' or latest is None:
+  return False
+ try:
+  return source==latest_redirect(latest.removesuffix('/index.html').replace('/','-'))
+ except ValueError:
+  return False
+
 def norm(s):
  return unicodedata.normalize('NFKC',html.unescape(unquote(s))).translate(dict.fromkeys(map(ord,'\u200b\u200c\u200d\u2060\ufeff')))
 class Page(HTMLParser):
@@ -50,6 +71,9 @@ def main():
  opts=a.parse_args(); files=list(opts.site.rglob('*'))
  if not files:sys.exit('BLOCK no payload')
  booked=json.loads(opts.reviews.read_text(encoding='utf-8'))
+ dated=sorted(p.relative_to(opts.site).as_posix() for p in files
+              if not p.is_symlink() and p.is_file() and DATED_PAGE.fullmatch(p.relative_to(opts.site).as_posix()))
+ latest=dated[-1] if dated else None
  passed=True
  for p in files:
   name=p.relative_to(opts.site).as_posix()
@@ -59,7 +83,11 @@ def main():
   elif name=='.nojekyll':
    reasons=[] if p.stat().st_size==0 else ['nonempty marker']
   else:
-   raw=p.read_bytes(); reasons=scan(raw.decode('utf-8'))
+   raw=p.read_bytes(); source=raw.decode('utf-8')
+   if safe_latest_redirect(source,name,latest):
+    # Exempt just the refresh directive in the exact fixed root template.
+    source=re.sub(r'<meta http-equiv="refresh" content="0; url=\./20[0-9]{2}/[0-9]{2}/[0-9]{2}/">','',source,count=1)
+   reasons=scan(source)
    entry=booked.get(name,{})
    if entry.get('sha256')!=hashlib.sha256(raw).hexdigest() or entry.get('context_review')!='public-sources-only':reasons.append('missing or stale contextual review')
   if reasons:
