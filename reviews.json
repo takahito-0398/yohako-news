@@ -39,12 +39,16 @@
     "sha256": "711903945016203ab14efb83c779b85f024fd9a6a334fc6fec11a8fe52d53dc1",
     "context_review": "public-sources-only"
   },
+  "2026/12/18/index.html": {
+    "sha256": "8544f6da7b79f2b6b9d40dbd5bb2134cc5d9b12737e4fc93ec92740486dfede1",
+    "context_review": "public-sources-only"
+  },
   "archive/index.html": {
-    "sha256": "bf766d42b8d3bae2eabb596ff1f30dee4bc95f66755ad869abda593453e1dfa6",
+    "sha256": "4ca56d8c7b43787d72e816c2cf9a1545bf3464e0874624c1fd9a6da502716105",
     "context_review": "public-sources-only"
   },
   "index.html": {
-    "sha256": "68d4c5c3f82663ce5f8cc62705a09cbccdaf55d5627023c52c547f467fda3d78",
+    "sha256": "7b05dac68eb4e5a5b19f8c78526ebe2226bf6e1c7fdf04f7c7d15c3a564ae549",
     "context_review": "public-sources-only"
   }
 }
